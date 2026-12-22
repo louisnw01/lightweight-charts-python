@@ -5,6 +5,7 @@ from base64 import b64decode
 from datetime import datetime
 from typing import Callable, Union, Literal, List, Optional
 import pandas as pd
+import numpy as np
 
 from .table import Table
 from .toolbox import ToolBox
@@ -200,7 +201,23 @@ class SeriesCommon(Pane):
         self._set_interval(df)
         if not pd.api.types.is_datetime64_any_dtype(df['time']):
             df['time'] = pd.to_datetime(df['time'])
-        df['time'] = df['time'].astype('int64') // 10 ** 9
+        times = df['time']
+        if times.dt.tz is not None:
+            times = times.dt.tz_convert('UTC').dt.tz_localize(None)
+        unit, _ = np.datetime_data(times.dtype)
+        ticks_per_second = {
+            's': 1,
+            'ms': 10 ** 3,
+            'us': 10 ** 6,
+            'ns': 10 ** 9,
+            'm': 60,
+            'h': 60 ** 2,
+            'D': 86400,
+        }.get(unit)
+        if ticks_per_second is None:
+            times = times.astype('datetime64[ns]')
+            ticks_per_second = 10 ** 9
+        df['time'] = times.astype('int64') // ticks_per_second
         return df
 
     def _series_datetime_format(self, series: pd.Series, exclude_lowercase=None):
