@@ -89,6 +89,7 @@ class HorizontalLine(Drawing):
                 lineStyle: {as_enum(style, LINE_STYLE)},
                 width: {width},
                 text: `{text}`,
+                axisLabelVisible: {json.dumps(bool(axis_label_visible))},
             }},
             callbackName={f"'{self.id}'" if func else 'null'}
         )
