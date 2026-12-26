@@ -17,10 +17,10 @@ export class HorizontalLineAxisView implements ISeriesPrimitiveAxisView {
         this._price = this._source._point.price.toFixed(precision).toString();
     }
     visible() {
-        return true;
+        return this._source._options.axisLabelVisible !== false;
     }
     tickVisible() {
-        return true;
+        return this.visible();
     }
     coordinate() {
         return this._y ?? 0;
