@@ -77,6 +77,8 @@ export abstract class Drawing extends PluginBase {
         this._options.lineColor = 'transparent';
         this.requestUpdate();
         this.series.detachPrimitive(this);
+        if (Drawing.hoveredObject === this) Drawing.hoveredObject = null;
+        if (Drawing.lastHoveredObject === this) Drawing.lastHoveredObject = null;
         for (const s of this._listeners) {
             document.body.removeEventListener(s.name, s.listener);
         }

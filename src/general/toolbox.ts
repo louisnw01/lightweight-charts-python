@@ -135,8 +135,12 @@ export class ToolBox {
         this.saveDrawings()
     }
 
-    addNewDrawing(d: Drawing) {
-        this._drawingTool.addNewDrawing(d);
+    addNewDrawing(d: Drawing, attach = true) {
+        this._drawingTool.addNewDrawing(d, attach);
+    }
+
+    removeDrawing(d: Drawing): boolean {
+        return this._drawingTool.delete(d);
     }
 
     clearDrawings() {

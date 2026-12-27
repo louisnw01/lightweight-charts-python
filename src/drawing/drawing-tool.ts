@@ -45,17 +45,18 @@ export class DrawingTool {
         return this._drawings;
     }
 
-    addNewDrawing(drawing: Drawing) {
-        this._series.attachPrimitive(drawing);
+    addNewDrawing(drawing: Drawing, attach = true) {
+        if (attach) this._series.attachPrimitive(drawing);
         this._drawings.push(drawing);
     }
 
-    delete(d: Drawing | null) {
-        if (d == null) return;
+    delete(d: Drawing | null): boolean {
+        if (d == null) return false;
         const idx = this._drawings.indexOf(d);
-        if (idx == -1) return;
-        this._drawings.splice(idx, 1)
+        if (idx == -1) return false;
+        this._drawings.splice(idx, 1);
         d.detach();
+        return true;
     }
 
     clearDrawings() {
