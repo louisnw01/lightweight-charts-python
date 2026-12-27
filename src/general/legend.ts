@@ -157,11 +157,13 @@ export class Legend {
 
         if (usingPoint) {
             const timeScale = this.handler.chart.timeScale();
-            let coordinate = timeScale.timeToCoordinate(param.time)
-            if (coordinate)
-            logical = timeScale.coordinateToLogical(coordinate.valueOf())
-            if (logical)
-            data = this.handler.series.dataByIndex(logical.valueOf())
+            const coordinate = timeScale.timeToCoordinate(param.time)
+            if (coordinate !== null) {
+                logical = timeScale.coordinateToLogical(coordinate)
+            }
+            if (logical !== null) {
+                data = this.handler.series.dataByIndex(logical)
+            }
         }
         else {
             data = param.seriesData.get(this.handler.series);
@@ -191,8 +193,8 @@ export class Legend {
 
             if (this.handler.volumeSeries) {
                 let volumeData: any;
-                if (logical) {
-                    volumeData = this.handler.volumeSeries.dataByIndex(logical)
+                if (usingPoint) {
+                    if (logical !== null) volumeData = this.handler.volumeSeries.dataByIndex(logical)
                 }
                 else {
                     volumeData = param.seriesData.get(this.handler.volumeSeries)
@@ -212,13 +214,17 @@ export class Legend {
             e.row.style.display = 'flex'
 
             let data
-            if (usingPoint && logical) {
-                data = e.series.dataByIndex(logical) as LineData
+            // Synchronized events contain a bar, not a seriesData map.
+            if (usingPoint) {
+                if (logical !== null) data = e.series.dataByIndex(logical) as LineData
             }
             else {
                 data = param.seriesData.get(e.series) as LineData
             }
-            if (!data?.value) return;
+            if (data?.value == null) {
+                e.div.textContent = ''
+                return
+            }
             let price;
             if (e.series.seriesType() == 'Histogram') {
                 price = this.shorthandFormat(data.value)
