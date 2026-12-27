@@ -24,6 +24,7 @@ class Drawing(Pane):
     def __init__(self, chart, func=None):
         super().__init__(chart.win)
         self.chart = chart
+        self._deleted = False
 
     def update(self, *points):
         formatted_points = []
@@ -36,7 +37,15 @@ class Drawing(Pane):
         """
         Irreversibly deletes the drawing.
         """
-        self.run_script(f'{self.id}.detach()')
+        if self._deleted:
+            return
+        self._deleted = True
+        self.win.handlers.pop(self.id, None)
+        self.run_script(f'''
+        if (!{self.chart.id}.toolBox?.removeDrawing({self.id})) {{
+            {self.id}.detach();
+        }}
+        ''')
 
     def options(self, color='#1E80F0', style='solid', width=4):
         self.run_script(f'''{self.id}.applyOptions({{
@@ -106,7 +115,7 @@ class HorizontalLine(Drawing):
             await func(chart, self)
 
         self.win.handlers[self.id] = wrapper_async if asyncio.iscoroutinefunction(func) else wrapper
-        self.run_script(f'{chart.id}.toolBox?.addNewDrawing({self.id})')
+        self.run_script(f'{chart.id}.toolBox?.addNewDrawing({self.id}, false)')
 
     def update(self, price: float):
         """
