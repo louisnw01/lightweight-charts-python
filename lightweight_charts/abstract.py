@@ -156,7 +156,9 @@ class SeriesCommon(Pane):
 
     def _set_interval(self, df: pd.DataFrame):
         if not pd.api.types.is_datetime64_any_dtype(df['time']):
-            df['time'] = pd.to_datetime(df['time'])
+            df['time'] = pd.to_datetime(df['time'], errors='coerce')
+        if df['time'].isna().any():
+            raise ValueError("DataFrame contains missing or invalid 'time' values.")
         common_interval = df['time'].diff().value_counts()
         if common_interval.empty:
             return
