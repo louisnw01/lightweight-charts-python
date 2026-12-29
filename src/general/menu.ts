@@ -20,7 +20,7 @@ export class Menu {
 
         this.widget = this.makeButton(activeItem+' ↓', null, separator, true, align)
 
-        this.updateMenuItems(items)
+        this.updateMenuItems(items, activeItem)
 
         this.widget.elem.addEventListener('click', () => {
             this.isOpen = !this.isOpen;
@@ -39,7 +39,7 @@ export class Menu {
         document.body.appendChild(this.div)
     }
 
-    updateMenuItems(items: string[]) {
+    updateMenuItems(items: string[], activeItem = items[0]) {
         this.div.innerHTML = '';
 
         items.forEach(text => {
@@ -51,7 +51,7 @@ export class Menu {
             button.elem.style.padding = '2px 2px'
             this.div.appendChild(button.elem)
         })
-        this.widget.elem.innerText = items[0]+' ↓';
+        this.widget.elem.innerText = activeItem+' ↓';
     }
     
     private _clickHandler(name: string) {
