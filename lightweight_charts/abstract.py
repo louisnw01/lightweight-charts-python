@@ -476,7 +476,7 @@ class Line(SeriesCommon):
             {self._chart.id}.legend._lines = {self._chart.id}.legend._lines.filter((item) => item != {self.id}legendItem)
 
             if ({self.id}legendItem) {{
-                {self._chart.id}.legend.div.removeChild({self.id}legendItem.row)
+                {self.id}legendItem.row.remove()
             }}
 
             {self._chart.id}.chart.removeSeries({self.id}.series)
@@ -514,7 +514,7 @@ class Histogram(SeriesCommon):
             {self._chart.id}.legend._lines = {self._chart.id}.legend._lines.filter((item) => item != {self.id}legendItem)
 
             if ({self.id}legendItem) {{
-                {self._chart.id}.legend.div.removeChild({self.id}legendItem.row)
+                {self.id}legendItem.row.remove()
             }}
 
             {self._chart.id}.chart.removeSeries({self.id}.series)
