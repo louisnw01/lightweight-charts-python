@@ -90,8 +90,16 @@ class PyWV:
                 except KeyError as e:
                     return
                 except JavascriptException as e:
-                    msg = eval(str(e))
-                    raise JavascriptException(f"\n\nscript -> '{arg}',\nerror -> {msg['name']}[{msg['line']}:{msg['column']}]\n{msg['message']}")
+                    payload = e.args[0] if e.args else None
+                    if isinstance(payload, dict):
+                        name = payload.get('name', 'Unknown')
+                        line = payload.get('line', '?')
+                        column = payload.get('column', '?')
+                        message = payload.get('message') or payload.get('stack') or str(e)
+                        details = f"{name}[{line}:{column}]\n{message}"
+                    else:
+                        details = str(e)
+                    raise JavascriptException(f"\n\nscript -> '{arg}',\nerror -> {details}") from e
 
 
 class WebviewHandler():
